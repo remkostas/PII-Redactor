@@ -3,10 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- No network access: the browser itself blocks any attempt to send text anywhere. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <title>PII Redactor: Private Document Anonymizer</title>
 <meta name="author" content="Remko Stas">
 <meta name="description" content="Paste or upload a document. The tool detects IBANs, email addresses, phone numbers, and credit card numbers, then redacts them locally in your browser. Nothing is uploaded.">
-<script>if(/theme=dark/i.test(location.search))document.documentElement.classList.add('dark');</script>
+<script src="js/theme.js"></script>
 <style>
   :root{
     color-scheme:light;
@@ -387,7 +389,7 @@
         <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
         <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
       </svg>
-      v0.7.0
+      v0.8.0
     </span>
   </footer>
 
