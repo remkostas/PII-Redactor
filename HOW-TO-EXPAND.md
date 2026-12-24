@@ -16,30 +16,22 @@ function detectPassports(text) {
   const hits = [];
   let m;
   while ((m = re.exec(text)) !== null) {
-    hits.push({
-      id: `passport-${hits.length}`,
-      category: 'passport',
-      text: m[0],
-      start: m.index,
-      end: m.index + m[0].length,
-      confidence: 'high',
-      selected: true,
-    });
+    hits.push(hit('passport', text, m.index, m.index + m[0].length, 'high'));
   }
   return hits;
 }
 ```
 
-Then register it in the `DETECTORS` map at the bottom of the file:
+Then register it in the `DETECTORS` list at the bottom of the file. Order matters: each detector only sees text that earlier ones did not claim. Add a case to `tests/detectors.test.js` too.
 
 ```js
-const DETECTORS = {
-  iban:     detectIbans,
-  email:    detectEmails,
-  phone:    detectPhones,
-  card:     detectCards,
-  passport: detectPassports,   // new
-};
+const DETECTORS = [
+  ['iban', detectIbans],
+  ['card', detectCards],
+  ['email', detectEmails],
+  ['passport', detectPassports],   // new
+  ['phone', detectPhones],
+];
 ```
 
 **Step 2:** Add a colour in `index.html`.
@@ -93,10 +85,11 @@ The NER layer is disabled in the UI for now because the browser environment may 
 
 To re-enable it:
 1. Add Person name and Address chips back to `#category-toggles` in `index.html`
-2. The `app.js` scan flow already calls `nerScan` and merges results
-3. Test by opening DevTools > Console and looking for `[NER]` log lines after scanning
+2. In `js/app.js`, import `scan` from `js/ner.js`, call it after the pattern scan, and add the hits that do not overlap a pattern hit
+3. Loosen the Content Security Policy in `index.html`. It blocks every network request, so self-host the model (section 4) and allow `connect-src 'self'` and `script-src 'self' 'wasm-unsafe-eval'` only
+4. Test by opening DevTools > Console and looking for `[NER]` log lines after scanning
 
-For self-hosting the model (zero CDN dependency), see section 3 below.
+For self-hosting the model (zero CDN dependency), see section 4 below.
 
 ---
 
@@ -178,9 +171,9 @@ Remove the dynamic `import()` call and replace with the static import above.
 Use the [`mammoth`](https://github.com/mwilliamson/mammoth.js) library to extract raw text from `.docx` files client-side:
 
 ```js
-import mammoth from 'https://cdn.jsdelivr.net/npm/mammoth@1.8/mammoth.browser.es.js';
+import mammoth from './mammoth.browser.js';   // self-hosted: the CSP blocks CDNs
 
-const { value: text } = await mammoth.extractRawValue({ arrayBuffer });
+const { value: text } = await mammoth.extractRawText({ arrayBuffer });
 ```
 
 Add `accept=".docx,.txt"` to `#file-input` and dispatch the extracted text to `pasteBox.value`.

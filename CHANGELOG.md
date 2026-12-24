@@ -5,6 +5,29 @@ Newest entry on top. Format loosely follows [Keep a Changelog](https://keepachan
 
 ---
 
+## [v0.8.0] - 2026-12-24
+
+### Fixed
+- An IBAN followed by capital letters, such as a BIC, was missed completely
+- Two IBANs on one line were left readable
+- Lowercase IBANs, and IBANs wrapped over two lines, were missed
+- `040/76210034`, `(040) 7621 0034` and US phone formats were missed
+- American Express numbers without spaces, and cards followed by an expiry date, were missed
+- Letters with accents at the start of an email address were left readable
+- Dates such as `01.12.2026 10:30` were reported as phone numbers
+- The space after a redacted IBAN was swallowed
+- Clicking a highlight did nothing from the second document onwards
+
+### Added
+- Test suite (`npm test`) and GitHub Actions run
+- Content Security Policy that blocks all network requests
+- Order and invoice numbers are listed but not pre-selected
+
+### Changed
+- The unused name and address model code is no longer loaded
+
+---
+
 ## [v0.7.0] - 2026-06-07
 
 ### Changed

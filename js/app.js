@@ -1,5 +1,4 @@
-import { scan as patternScan } from './detectors.js';
-import { scan as nerScan } from './ner.js';
+import { scan } from './detectors.js';
 import { render as renderReview, getSelectedHits } from './review.js';
 import { apply as applyMask } from './masker.js';
 import { prepare as prepareOutput } from './output.js';
@@ -95,7 +94,7 @@ uploadDrop.addEventListener('drop', e => {
 });
 
 // ── Scan ─────────────────────────────────────────────────────────────────────
-btnScan.addEventListener('click', async () => {
+btnScan.addEventListener('click', () => {
   const text = pasteBox.value.trim();
   if (!text) return;
 
@@ -111,39 +110,21 @@ btnScan.addEventListener('click', async () => {
   setState('scanning');
 
   try {
-    scanMsg.textContent = 'Running pattern detectors…';
-    const patternHits = patternScan(text, categories);
-
-    scanMsg.textContent = 'Running NER model…';
-    const { hits: nerHits, warning: nerWarning } = await nerScan(text, categories, msg => { scanMsg.textContent = msg; });
-
-    // Merge: NER hits deduplicated against pattern hits by overlap
-    state.hits = mergeHits(patternHits, nerHits);
+    scanMsg.textContent = 'Scanning document…';
+    state.hits = scan(text, categories);
 
     setState('review');
     renderReview(state.hits, text, {
       hitList:       document.getElementById('hit-list'),
       annotatedText: document.getElementById('annotated-text'),
     });
-
-    if (nerWarning) {
-      setStatus(reviewStatus, nerWarning, 'err');
-    } else {
-      setStatus(reviewStatus, '');
-    }
-
+    setStatus(reviewStatus, '');
   } catch (err) {
     console.error(err);
     setState('idle');
     setStatus(inputStatus, `Scan failed: ${err.message}`, 'err');
   }
 });
-
-// Merge pattern and NER hits, avoiding exact duplicates by range
-function mergeHits(patternHits, nerHits) {
-  const noOverlap = nh => !patternHits.some(ph => ph.start < nh.end && nh.start < ph.end);
-  return [...patternHits, ...nerHits.filter(noOverlap)];
-}
 
 // ── Redact ────────────────────────────────────────────────────────────────────
 btnRedact.addEventListener('click', () => {

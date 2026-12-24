@@ -38,7 +38,8 @@ export function render(hits, rawText, { hitList, annotatedText }) {
   annotatedText.innerHTML = buildAnnotatedHTML(hits, rawText);
 
   // ── Event: checkbox change in hit list ──
-  hitList.addEventListener('change', e => {
+  // Assigned, not added: render() runs again for every document.
+  hitList.onchange = e => {
     const cb = e.target;
     if (cb.type !== 'checkbox') return;
     const li = cb.closest('[data-hit-id]');
@@ -51,10 +52,10 @@ export function render(hits, rawText, { hitList, annotatedText }) {
 
     const mark = annotatedText.querySelector(`.hit-mark[data-hit-id="${CSS.escape(id)}"]`);
     if (mark) mark.classList.toggle('deselected', !cb.checked);
-  });
+  };
 
   // ── Event: click on a mark in the annotated text ──
-  annotatedText.addEventListener('click', e => {
+  annotatedText.onclick = e => {
     const mark = e.target.closest('.hit-mark');
     if (!mark) return;
     const id = mark.dataset.hitId;
@@ -63,8 +64,8 @@ export function render(hits, rawText, { hitList, annotatedText }) {
     cb.checked = !cb.checked;
     cb.dispatchEvent(new Event('change', { bubbles: true }));
     // Scroll the list item into view
-    cb.closest('[data-hit-id]')?.scrollIntoView({ block: 'nearest' });
-  });
+    cb.closest('.hit-item')?.scrollIntoView({ block: 'nearest' });
+  };
 }
 
 /** Returns the currently selected hits (for the masker). */
@@ -96,7 +97,7 @@ function buildHitListHTML(hits) {
     if (!groups[cat]?.length) continue;
     const label = CATEGORY_LABELS[cat] ?? cat;
     const items = groups[cat].map(h => `
-      <li class="hit-item" data-hit-id="${esc(h.id)}">
+      <li class="hit-item${h.selected ? '' : ' deselected'}" data-hit-id="${esc(h.id)}">
         <input type="checkbox" data-hit-id="${esc(h.id)}" ${h.selected ? 'checked' : ''} aria-label="${esc(h.text)}">
         <label title="${esc(h.text)}">${esc(truncate(h.text, 40))}${h.confidence === 'medium' ? ' <span class="hit-badge" title="Medium confidence, verify before redacting">~</span>' : ''}</label>
       </li>`).join('');
@@ -134,7 +135,7 @@ function buildAnnotatedHTML(hits, rawText) {
     if (h.start > cursor) {
       html += escHtml(rawText.slice(cursor, h.start));
     }
-    html += `<mark class="hit-mark" data-cat="${esc(h.category)}" data-hit-id="${esc(h.id)}" title="${esc(CATEGORY_LABELS[h.category] ?? h.category)}">${escHtml(rawText.slice(h.start, h.end))}</mark>`;
+    html += `<mark class="hit-mark${h.selected ? '' : ' deselected'}" data-cat="${esc(h.category)}" data-hit-id="${esc(h.id)}" title="${esc(CATEGORY_LABELS[h.category] ?? h.category)}">${escHtml(rawText.slice(h.start, h.end))}</mark>`;
     cursor = h.end;
   }
   if (cursor < rawText.length) {

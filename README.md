@@ -10,7 +10,7 @@ A browser-based tool that detects and redacts personal data from documents. All 
 
 ## Privacy guarantee
 
-All processing happens locally in JavaScript. There is no backend, no server, and no API call that carries your text. You can verify this by opening DevTools → Network tab and confirming it stays empty during a scan.
+All processing happens locally in JavaScript. There is no backend, no server, and no API call that carries your text. The page's Content Security Policy sets `connect-src 'none'`, so the browser blocks any attempt to send data. You can verify this by opening DevTools → Network tab and confirming it stays empty during a scan.
 
 ---
 
@@ -22,6 +22,27 @@ All processing happens locally in JavaScript. There is no backend, no server, an
 4. Review detected items - uncheck any false positives
 5. Click **Redact selected** to produce the cleaned text
 6. Download as `.txt` or copy to clipboard
+
+---
+
+## What it catches, and what it does not
+
+- **IBANs:** country, length and check digits are verified. Handles spacing, lowercase, line wraps, and a BIC directly after the number. An IBAN with wrong check digits is still flagged, as uncertain.
+- **Credit cards:** checked with the Luhn algorithm, including American Express and Diners Club.
+- **Phone numbers:** international and local formats, mainly German, Dutch, French and US. Expect false positives. A number labelled as an order or invoice number is listed but not pre-selected.
+- **Not detected:** names, postal addresses, dates of birth, tax or ID numbers.
+
+Pattern matching never catches everything. Always read the result before you share it.
+
+---
+
+## Tests
+
+Node 22 or later, no dependencies to install:
+
+```bash
+npm test
+```
 
 ---
 
@@ -67,7 +88,6 @@ See `CHANGELOG.md` for the full history. Current version is shown in the footer 
 
 See `HOW-TO-EXPAND.md` for instructions on:
 - Adding new PII categories
-- Swapping or upgrading the NER model (for future name/address detection)
-- Self-hosting the model (zero CDN dependency)
+- Name and address detection with a self-hosted model
 - Adding DOCX support and the PDF redaction warning
 - Changing redaction tokens
